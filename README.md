@@ -79,8 +79,8 @@ pnpm dev                  # 3. requiere DATABASE_URI apuntando a localhost:5432
 ## Stack (ver ADR-0002)
 
 Next.js (App Router) + TypeScript strict + Tailwind, Payload 3 embebido,
-PostgreSQL única, Zod como validación compartida, Docker Compose + Cloudflare
-para despliegue. Ver `docs/adr/` para qué se descartó y por qué.
+PostgreSQL, Zod y Docker Compose. El ADR-0002 contempla Cloudflare para publicación.
+Durante la prueba privada Nginx gestiona la invitación y el certificado en la IP del servidor.
 
 ## Sistema de diseño
 
@@ -118,7 +118,8 @@ panel, no están hardcodeadas en el esquema salvo donde afectan permisos
 
 ## Seguridad y accesibilidad de origen
 
-- CSP con nonce por request + HSTS + demás cabeceras en `src/middleware.ts`.
+- CSP con nonce por petición, HSTS y demás cabeceras en `src/proxy.ts`.
+  La política de scripts cubre también el panel en el piloto.
 - Foco visible global en `src/styles/globals.css` (no depende de que cada
   componente lo implemente).
 - Un solo `<h1>` por página: el layout raíz nunca imprime uno, cada página lo
@@ -144,8 +145,10 @@ crean o promueven en Usuarios desde una sesión administrativa confirmada.
 El operador debe conservar la `FIELD_ENCRYPTION_KEY` de esa instalación junto
 con su respaldo seguro de la base. La clave consta de 32 bytes aleatorios en
 hexadecimal. Cambiarla sin recifrar las credenciales impide validar los
-autenticadores vinculados. Sigue pendiente acordar el procedimiento de
-recuperación por pérdida del dispositivo.
+autenticadores vinculados. Durante el piloto Edward custodia además una copia
+cifrada de la vinculación TOTP fuera del servidor. Si pierde el teléfono, la
+importa en otro autenticador. La pérdida de ambas copias sigue pendiente de un
+procedimiento de emergencia.
 
 ## Legal (Perú, Ley 29733)
 
@@ -176,14 +179,14 @@ Las pruebas en navegador, Compose y GitHub Actions se registran en
 | M0.2 Docker Compose, arranque ≤3 comandos | Hecho |
 | M0.3 Payload 3 + Postgres + localización | Panel y API integrados. Migración inicial probada en una base nueva. |
 | M0.4 7 colecciones + infraestructura + Zod | Hecho |
-| M0.5 Roles y permisos + MFA admin | Matriz de editor verificada. Administradores con contraseña y TOTP. Recuperación del dispositivo por definir. |
+| M0.5 Roles y permisos + MFA admin | Matriz de editor verificada. Administradores con contraseña y TOTP. Rescate del autenticador probado con una segunda copia local. |
 | M0.6 Tokens + primitivos + Header/Footer | Hecho (primitivos de UI aún no extraídos como librería de componentes) |
 | M0.7 Cabeceras de seguridad + accesibilidad de origen | La portada pasa pa11y-ci en producción. Sigue pendiente revisar la CSP de desarrollo. |
 | M0.8 CI + staging público | CI verificado en el PR. Falta el staging público. |
 | M0.9 README + ADRs | Este archivo + ADR-0001/0002/0003 |
 
-Las decisiones de permisos pendientes y la compatibilidad de Next con el rango
-declarado por la UI de Payload se detallan en el estado de M0.
+Las decisiones de permisos pendientes se detallan en el estado de M0.
+La rama de staging usa Next 16.4.6 dentro del rango de Payload 3.90.2.
 
 ## Convenciones
 

@@ -79,17 +79,21 @@ Exigir 401 sin invitación y 200 en Equipo con ella. Validar la fecha de vencimi
 
 ## Copia, restauración y vuelta atrás
 
-En la estación de Edward crear o elegir una clave GPG de cifrado con frase de paso y copia de recuperación fuera de AWS. Importar en el servidor solo la parte pública y autenticar su huella en el llavero del operador. En un llavero nuevo, confirmar la huella completa por un canal independiente y certificar la clave localmente antes de usar GPG en modo batch. El ensayo empleó un llavero desechable local. Usar AWS CLI con permisos limitados al bucket privado en us-east-1 y revisar que la lectura anónima se deniega. La copia detiene los servicios durante la captura, conserva volúmenes e incluye datos, llaves de aplicación y autorizaciones de invitados. El certificado se prepara de nuevo en destino. El área temporal contiene datos sensibles durante el proceso y debe residir en disco protegido con espacio libre suficiente.
+En la estación de Edward crear o elegir una clave GPG de cifrado con frase de paso y copia de recuperación fuera de AWS. Importar en el servidor solo la parte pública y autenticar su huella en el llavero del operador. En un llavero nuevo, confirmar la huella completa por un canal independiente y certificar la clave localmente antes de usar GPG en modo batch. El ensayo empleó un llavero desechable local. Al recuperar el teléfono, importar la copia de vinculación TOTP en el nuevo autenticador con la hora automática activada y comprobar en una ventana privada que la contraseña y el código nuevo abren Auditoría. Mantener esa copia separada de la contraseña y de la clave privada de GPG. Usar AWS CLI con permisos limitados al bucket privado en us-east-1 y revisar que la lectura anónima se deniega. La copia detiene los servicios durante la captura, conserva volúmenes e incluye datos, llaves de aplicación y autorizaciones de invitados. El certificado se prepara de nuevo en destino. El área temporal contiene datos sensibles durante el proceso y debe residir en disco protegido con espacio libre suficiente.
 
 ```bash
 read -rp 'Huella pública completa verificada: ' HUELLA
 read -rp 'Nombre del bucket privado: ' BUCKET
+# Archivo público entregado y verificado por Edward.
+gpg --import "$HOME/edward-publica.asc"
 gpg --fingerprint "$HUELLA"
+# Tras autenticar la clave en el llavero, comprobar la capacidad de cifrado.
+printf 'prueba' | gpg --batch --encrypt --recipient "$HUELLA" >/dev/null
 bash deploy/piloto/copia guardar "$HOME/piloto-dia1.gpg" "$HUELLA"
 aws s3 cp "$HOME/piloto-dia1.gpg" "s3://$BUCKET/piloto-dia1.gpg" --region us-east-1
 ```
 
-Hacer una copia diaria y otra antes de cada actualización, con nombres únicos y una ventana sin ediciones. Conservar el checkout y las imágenes de esa revisión. Probar en proyecto y host nuevos con la misma revisión, misma arquitectura y versión de PostgreSQL. Preparar TLS de ese host por separado. Autorizar únicamente durante la restauración el acceso al llavero privado de Edward. Tras recuperar, retirar ese acceso. Una vuelta a una versión anterior con migraciones requiere recuperar la copia tomada con esa versión antes de actualizar.
+Hacer una copia diaria y otra antes de cada actualización, con nombres únicos y una ventana sin ediciones. Conservar el checkout y las imágenes de esa revisión. Probar en proyecto y host nuevos con la misma revisión, misma arquitectura y versión de PostgreSQL. Preparar TLS de ese host por separado. Autorizar únicamente durante la restauración el acceso al llavero privado de Edward. Verificar con `gpg --list-secret-keys` en el contexto de recuperación que esté disponible la clave de descifrado y con `gpg --pinentry-mode ask --decrypt "$HOME/restaurar.gpg" >/dev/null` que se pueda abrir el archivo descargado. Tras recuperar, retirar ese acceso. Una vuelta a una versión anterior con migraciones requiere recuperar la copia tomada con esa versión antes de actualizar.
 
 ```bash
 # Servidor nuevo, mismo checkout, con imágenes ya transferidas.
