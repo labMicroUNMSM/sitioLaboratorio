@@ -38,7 +38,9 @@ export function Header() {
             <span className="text-sm font-normal text-oro-200">en Ciencias Biológicas</span>
           </span>
         </Link>
-        <div className="hidden lg:block"><Enlaces /></div>
+        <div className="hidden lg:block">
+          <Enlaces />
+        </div>
         <details className="w-full lg:hidden">
           <summary className="cursor-pointer py-2 font-semibold">Menú</summary>
           <Enlaces />
@@ -50,26 +52,26 @@ export function Header() {
 
 function Enlaces() {
   return (
-        <nav aria-label="Navegación principal" className="flex flex-wrap items-center">
-          {[
-            { href: '/equipo', titulo: 'Equipo' },
-            { href: '/lineas-investigacion', titulo: 'Líneas de investigación' },
-            { href: '/publicaciones', titulo: 'Publicaciones y patentes' },
-            { href: '/proyectos', titulo: 'Proyectos' },
-            { href: '/equipamiento', titulo: 'Equipamiento' },
-            { href: '/actualidad', titulo: 'Actualidad' },
-            { href: '/unete', titulo: 'Únete' },
-            { href: '/contacto', titulo: 'Contacto' },
-            { href: '/buscar', titulo: 'Buscar' },
-          ].map(({ href, titulo }) => (
-            <Link
-              key={href}
-              href={href}
-              className="inline-flex min-h-11 items-center rounded-sm px-3 font-body font-semibold underline decoration-oro-200 underline-offset-4 hover:bg-guinda-900"
-            >
-              {titulo}
-            </Link>
-          ))}
-        </nav>
+    <nav aria-label="Navegación principal" className="flex flex-wrap items-center">
+      {[
+        { href: '/equipo', titulo: 'Equipo' },
+        { href: '/lineas-investigacion', titulo: 'Líneas de investigación' },
+        { href: '/publicaciones', titulo: 'Publicaciones y patentes' },
+        { href: '/proyectos', titulo: 'Proyectos' },
+        { href: '/equipamiento', titulo: 'Equipamiento' },
+        { href: '/actualidad', titulo: 'Actualidad' },
+        { href: '/unete', titulo: 'Únete' },
+        { href: '/contacto', titulo: 'Contacto' },
+        { href: '/buscar', titulo: 'Buscar' },
+      ].map(({ href, titulo }) => (
+        <Link
+          key={href}
+          href={href}
+          className="inline-flex min-h-11 items-center rounded-sm px-3 font-body font-semibold underline decoration-oro-200 underline-offset-4 hover:bg-guinda-900"
+        >
+          {titulo}
+        </Link>
+      ))}
+    </nav>
   )
 }

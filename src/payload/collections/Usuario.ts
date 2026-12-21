@@ -8,7 +8,9 @@ export const Usuario: CollectionConfig = {
     // Ajustar tras confirmar versión: verifyEmail no es necesario (no hay
     // autoregistro público), pero sí bloqueo tras intentos fallidos.
     useSessions: true,
-    ...(process.env.SITIO_PILOTO === 'true' && { cookies: { secure: true, sameSite: 'Lax' as const } }),
+    ...(process.env.SITIO_PILOTO === 'true' && {
+      cookies: { secure: true, sameSite: 'Lax' as const },
+    }),
     maxLoginAttempts: 5,
     lockTime: 15 * 60 * 1000,
   },
@@ -61,7 +63,8 @@ export const Usuario: CollectionConfig = {
     beforeChange: [
       ({ data, operation, originalDoc, req }) => {
         if (operation === 'create' && !req.user) data.rol = 'editor'
-        if (originalDoc && (data.activo === false || (data.rol && originalDoc.rol !== data.rol))) data.sessions = []
+        if (originalDoc && (data.activo === false || (data.rol && originalDoc.rol !== data.rol)))
+          data.sessions = []
         delete data.mfa_habilitado
         return data
       },

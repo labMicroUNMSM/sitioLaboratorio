@@ -14,6 +14,6 @@ export default async function Ficha({
     docs: [doc],
   } = await consultar(tipo, { clave: patente ? clave.slice(8) : clave })
   if (!doc) notFound()
-  if (tipo === 'paginas' && (clave === 'contacto' || clave === 'unete')) redirect('/'+clave)
+  if (tipo === 'paginas' && (clave === 'contacto' || clave === 'unete')) redirect('/' + clave)
   return <Detalle tipo={tipo} doc={doc} />
 }

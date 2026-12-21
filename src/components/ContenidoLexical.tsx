@@ -10,12 +10,13 @@ export function Imagen({ media }: { media: unknown }) {
   if (!variante.filename) return null
   return (
     <picture>
-      <img loading="lazy"
-      src={'/api/media/file/' + encodeURIComponent(variante.filename)}
-      alt={foto.alt ?? ''}
-      width={variante.width ?? 800}
-      height={variante.height ?? 500}
-      className="h-auto w-full rounded-md"
+      <img
+        loading="lazy"
+        src={'/api/media/file/' + encodeURIComponent(variante.filename)}
+        alt={foto.alt ?? ''}
+        width={variante.width ?? 800}
+        height={variante.height ?? 500}
+        className="h-auto w-full rounded-md"
       />
     </picture>
   )

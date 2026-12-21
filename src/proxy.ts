@@ -9,15 +9,19 @@ import type { NextRequest } from 'next/server'
  * (ver src/lib/nonce.ts) en vez de usar 'unsafe-inline'.
  */
 export function proxy(request: NextRequest) {
+  const panel = request.nextUrl.pathname.startsWith('/admin')
+  if (panel && process.env.SITIO_PILOTO !== 'true') return NextResponse.next()
+
   const nonce = crypto.randomUUID().replace(/-/g, '')
 
   const csp = [
     `default-src 'self'`,
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
-    `style-src 'self' 'nonce-${nonce}'`,
+    panel ? "style-src 'self' 'unsafe-inline'" : `style-src 'self' 'nonce-${nonce}'`,
     `img-src 'self' data: blob:`,
     `font-src 'self'`,
     `connect-src 'self'`,
+    `worker-src 'self' blob:`,
     `frame-ancestors 'none'`,
     `base-uri 'self'`,
     `form-action 'self'`,
@@ -44,29 +48,8 @@ export function proxy(request: NextRequest) {
   return response
 }
 
+// El panel del piloto requiere estilos de los controles de Payload. Los scripts
+// siguen restringidos mediante un nonce independiente en cada respuesta.
 export const config = {
-  matcher: [
-    /*
-     * Aplica a todas las rutas EXCEPTO:
-     * - api (Rutas de API)
-     * - _next/static (Archivos estáticos)
-     * - _next/image (Optimización de imágenes)
-     * - favicon.ico (Icono)
-     * - admin (Panel de Payload)
-     */
-    '/((?!api|_next/static|_next/image|favicon.ico|admin).*)',
-  ],
+  matcher: ['/((?!api|_next/static|_next/image|favicon.ico).*)'],
 }
-
-/**
- * Nota para M0.7: el panel de Payload (/admin) es una SPA de React que en
- * algunas versiones necesita 'unsafe-eval' en desarrollo. Verificar contra la
- * versión real de Payload 3 instalada; si hace falta, relajar el CSP SOLO
- * para el prefijo /admin (no para las rutas públicas) y dejarlo documentado
- * aquí con la razón exacta.
- *
- * Nota sobre HSTS 'preload': no actives el submit a hstspreload.org hasta
- * que el dominio definitivo (no el de staging temporal) esté estable — es
- * casi irreversible una vez aceptado por los navegadores.
- */
-

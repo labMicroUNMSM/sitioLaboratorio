@@ -29,7 +29,7 @@ export async function Formulario({
       ) : (
         <form action={recibir.bind(null, tipo)} className="max-w-content space-y-4">
           {resultado === 'error' && (
-            <p role="alert">No pudimos confirmar que se haya podido guardar el mensaje. Inténtalo de nuevo cuando se restablezca el servicio.</p>
+            <p role="alert">No pudimos confirmar el envío. Inténtalo de nuevo cuando se restablezca el servicio.</p>
           )}
           {resultado === 'revisar' && (
             <p role="alert">Revisa el correo, el consentimiento y la longitud del mensaje.</p>

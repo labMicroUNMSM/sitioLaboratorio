@@ -8,7 +8,7 @@ import './login.css'
 type Reto =
   { paso: 'codigo' } | { paso: 'vincular'; qr: string; secreto: string; solicitud: string }
 
-export function Login() {
+export function Login({ piloto }: { piloto: boolean }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [codigo, setCodigo] = useState('')
@@ -90,7 +90,11 @@ export function Login() {
                 onChange={(e) => setPassword(e.target.value)}
               />
             </label>
-            <Link href="/admin/forgot">Olvidé mi contraseña</Link>
+            {piloto ? (
+              <p>Si olvidaste tu contraseña, contacta al operador del piloto.</p>
+            ) : (
+              <Link href="/admin/forgot">Olvidé mi contraseña</Link>
+            )}
           </>
         ) : (
           <>

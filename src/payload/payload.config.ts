@@ -25,8 +25,12 @@ export default buildConfig({
   onInit: prepararDemo,
   ...(process.env.SITIO_PILOTO === 'true' && {
     email: () => ({
-      name: 'piloto-sin-correo', defaultFromName: 'Piloto', defaultFromAddress: 'piloto@example.invalid',
-      sendEmail: async () => { throw new Error('Correo saliente deshabilitado durante el piloto.') },
+      name: 'piloto-sin-correo',
+      defaultFromName: 'Piloto',
+      defaultFromAddress: 'piloto@example.invalid',
+      sendEmail: async () => {
+        throw new Error('Correo saliente deshabilitado durante el piloto.')
+      },
     }),
   }),
   // Localización ES/EN habilitada desde M0 (decisión confirmada, Parte E-1).
@@ -43,6 +47,7 @@ export default buildConfig({
 
   admin: {
     user: Usuario.slug,
+    avatar: 'default',
   },
 
   editor: lexicalEditor({}),
@@ -68,11 +73,13 @@ export default buildConfig({
     pool: {
       connectionString: process.env.DATABASE_URI,
     },
-    afterSchemaInit: [({ schema }) => {
-      schema.tables.usuario_mfa = credenciales
-      schema.tables.usuario_mfa_intentos = intentos
-      return schema
-    }],
+    afterSchemaInit: [
+      ({ schema }) => {
+        schema.tables.usuario_mfa = credenciales
+        schema.tables.usuario_mfa_intentos = intentos
+        return schema
+      },
+    ],
     push: process.env.PAYLOAD_RUN_MIGRATIONS !== 'true',
     ...(process.env.PAYLOAD_RUN_MIGRATIONS === 'true' && { prodMigrations: migrations }),
   }),
