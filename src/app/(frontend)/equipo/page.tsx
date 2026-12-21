@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import Image from 'next/image'
 import { getPayload } from 'payload'
 import config from '@/payload/payload.config'
 import { z } from 'zod'
@@ -62,14 +61,15 @@ export default async function Equipo() {
             return (
               <li id={`persona-${doc.id}`} key={doc.id} className="rounded-md border border-border bg-white p-6">
                 {archivo ? (
-                  <Image
-                    unoptimized
+                  <picture>
+                    <img loading="lazy"
                     src={'/api/media/file/' + encodeURIComponent(archivo)}
                     width={88}
                     height={88}
                     alt={foto?.alt ?? ''}
                     className="h-[88px] w-[88px] rounded-full object-cover"
-                  />
+                    />
+                  </picture>
                 ) : (
                   <span
                     aria-hidden="true"

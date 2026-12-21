@@ -13,7 +13,7 @@ export async function Formulario({
 }) {
   const {
     docs: [pagina],
-  } = await consultar('paginas', { clave: tipo })
+  } = await consultar('paginas', { clave: tipo }).catch(() => ({ docs: [] }))
   const campo = 'mt-1 block w-full rounded border border-border bg-white p-3'
   return (
     <article className={marco}>
@@ -28,6 +28,9 @@ export async function Formulario({
         </div>
       ) : (
         <form action={recibir.bind(null, tipo)} className="max-w-content space-y-4">
+          {resultado === 'error' && (
+            <p role="alert">No pudimos confirmar que se haya podido guardar el mensaje. Inténtalo de nuevo cuando se restablezca el servicio.</p>
+          )}
           {resultado === 'revisar' && (
             <p role="alert">Revisa el correo, el consentimiento y la longitud del mensaje.</p>
           )}

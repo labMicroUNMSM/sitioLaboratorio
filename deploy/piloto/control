@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root=$(cd "$(dirname "$0")/../.." && pwd)
+: "${PILOTO_STATE:?Define PILOTO_STATE fuera del repositorio}"
+export PILOTO_STATE=$(realpath -m "$PILOTO_STATE")
+case "$PILOTO_STATE/" in "$root/"*|/tmp/*) echo "Usa una carpeta privada persistente fuera del repositorio." >&2; exit 2;; esac
+umask 077
+envfile="$PILOTO_STATE/runtime.env"
+action=${1:?Falta la operación}
+shift
+if [[ $action == init ]]; then
+  python3 - "$PILOTO_STATE" "$@" <<'PY'
+import ipaddress, os, secrets, sys
+from pathlib import Path
+state, host, port, bind = sys.argv[1:]
+ipaddress.IPv4Address(host)
+ipaddress.IPv4Address(bind)
+if not 1 <= int(port) <= 65535:
+    raise SystemExit("Puerto inválido")
+p = Path(state)
+p.mkdir(mode=0o700, parents=True, exist_ok=False)
+(p/'puerta').mkdir(mode=0o755)
+os.chmod(p/'puerta', 0o755)
+values = dict(POSTGRES_PASSWORD=secrets.token_hex(32), PAYLOAD_SECRET=secrets.token_hex(32),
+    FIELD_ENCRYPTION_KEY=secrets.token_hex(32), S3_BUCKET='media', S3_REGION='us-east-1',
+    S3_ACCESS_KEY_ID=secrets.token_hex(12), S3_SECRET_ACCESS_KEY=secrets.token_hex(32),
+    PILOTO_BIND=bind, PILOTO_PORT=port, NEXT_PUBLIC_SITE_URL=f'https://{host}:{port}',
+    PAYLOAD_RUN_MIGRATIONS='true')
+(p/'runtime.env').write_text(''.join(f'{k}={v}\n' for k,v in values.items()))
+PY
+  exit
+fi
+test -f "$envfile"
+export PILOTO_REV=${PILOTO_REV:-$(git -C "$root" rev-parse HEAD)}
+project=piloto-$(printf %s "$PILOTO_STATE" | sha256sum | cut -c1-12)
+compose() { docker compose --env-file "$envfile" -p "$project" -f "$root/docker-compose.yml" -f "$root/deploy/piloto/compose.yml" "$@"; }
+case "$action" in
+ invitar)
+    [[ ${1:-} =~ ^[a-z][a-z0-9_-]{0,31}$ ]] || exit 2
+    file="$PILOTO_STATE/puerta/invitados"
+    tmp=$(mktemp "$PILOTO_STATE/puerta/.invitados.XXXX")
+    trap 'rm -f "$tmp"' EXIT
+    if [[ -f "$file" ]]; then awk -F: -v u="$1" '$1!=u' "$file" > "$tmp"; fi
+    hash=$(openssl passwd -6)
+    printf '%s:%s\n' "$1" "$hash" >> "$tmp"
+    chmod 644 "$tmp"; mv "$tmp" "$file";;
+ build) compose build app minio;;
+ up) for f in invitados privkey.pem fullchain.pem; do test -s "$PILOTO_STATE/puerta/$f" || { echo "Falta puerta/$f" >&2; exit 1; }; done
+    compose up -d --wait --no-build;;
+ admin) compose exec -T postgres psql -U laboratorio -d laboratorio_db -v correo="${1:?correo}" < "$root/scripts/primer-admin.sql";;
+ estado) compose ps;;
+ logs) compose logs --tail 50;;
+ stop) compose down;;
+ tls) compose exec -T puerta nginx -s reload;;
+ *) echo 'Usa init, invitar, build, up, admin, estado, logs, tls o stop.' >&2; exit 2;;
+esac

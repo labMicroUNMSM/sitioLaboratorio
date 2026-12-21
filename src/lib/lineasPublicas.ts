@@ -6,7 +6,8 @@ import config from '@/payload/payload.config'
 
 const visitante = { overrideAccess: false, draft: false, locale: 'es', depth: 0 } as const
 type Contenido = Parameters<typeof convertLexicalToPlaintext>[0]['data']
-const texto = z.custom<Contenido>((v) => v?.root?.type === 'root' && Array.isArray(v.root.children))
+const estructura = z.object({ root: z.object({ type: z.literal('root'), children: z.array(z.unknown()) }) })
+const texto = z.custom<Contenido>((valor) => estructura.safeParse(valor).success)
 const tarjeta = z.object({ titulo: z.string(), slug: z.string(), resumen_divulgativo: texto })
 
 export async function listarLineas() {

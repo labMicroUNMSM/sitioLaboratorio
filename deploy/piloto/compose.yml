@@ -1,0 +1,39 @@
+services:
+  app:
+    env_file: !override
+      - ${PILOTO_STATE:?}/runtime.env
+    image: laboratorio-piloto-app:${PILOTO_REV:?}
+    ports: !reset []
+    networks: [datos]
+    mem_limit: 1500m
+    environment:
+      SITIO_DEMO: 'true'
+      SITIO_PILOTO: 'true'
+  postgres:
+    image: postgres:16-alpine@sha256:81e77a4833487b8132fe4b00bedd39dc3f74b8641e387f19312a48f7de218c2e
+    ports: !reset []
+    networks: [datos]
+    mem_limit: 512m
+  minio:
+    ports: !reset []
+    networks: [datos]
+    mem_limit: 640m
+    image: laboratorio-piloto-minio:${PILOTO_REV:?}
+  crear-bucket:
+    networks: [datos]
+    image: laboratorio-piloto-minio:${PILOTO_REV:?}
+  puerta:
+    image: nginx:stable-alpine@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3
+    networks: [frontal, datos]
+    depends_on: [app]
+    mem_limit: 96m
+    restart: unless-stopped
+    ports:
+      - '${PILOTO_BIND:?}:${PILOTO_PORT:?}:443'
+    volumes:
+      - ./deploy/piloto/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ${PILOTO_STATE:?}/puerta:/etc/piloto:ro
+networks:
+  datos:
+    internal: true
+  frontal: {}

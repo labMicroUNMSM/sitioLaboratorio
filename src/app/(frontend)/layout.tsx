@@ -35,6 +35,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           Saltar al contenido
         </a>
 
+        {process.env.SITIO_PILOTO === 'true' && (
+          <p className="bg-guinda-900 px-4 py-2 text-center text-sm font-semibold text-white">
+            Piloto privado · Personas, investigaciones y resultados ficticios
+          </p>
+        )}
         <Header />
 
         <main id="contenido">{children}</main>

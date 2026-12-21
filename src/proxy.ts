@@ -8,7 +8,7 @@ import type { NextRequest } from 'next/server'
  * cualquier <script> inline legítimo lo reciba a través de un componente
  * (ver src/lib/nonce.ts) en vez de usar 'unsafe-inline'.
  */
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const nonce = crypto.randomUUID().replace(/-/g, '')
 
   const csp = [

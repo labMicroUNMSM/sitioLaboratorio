@@ -38,6 +38,18 @@ export function Header() {
             <span className="text-sm font-normal text-oro-200">en Ciencias Biológicas</span>
           </span>
         </Link>
+        <div className="hidden lg:block"><Enlaces /></div>
+        <details className="w-full lg:hidden">
+          <summary className="cursor-pointer py-2 font-semibold">Menú</summary>
+          <Enlaces />
+        </details>
+      </div>
+    </header>
+  )
+}
+
+function Enlaces() {
+  return (
         <nav aria-label="Navegación principal" className="flex flex-wrap items-center">
           {[
             { href: '/equipo', titulo: 'Equipo' },
@@ -59,7 +71,5 @@ export function Header() {
             </Link>
           ))}
         </nav>
-      </div>
-    </header>
   )
 }
