@@ -188,7 +188,7 @@ export async function prepararDemo(payload: Payload) {
         [
           'privacidad',
           'Privacidad y uso de los datos',
-          'Esta instalación es una demostración local. Usa datos ficticios. Tu consulta y correo quedan en la bandeja del equipo editorial de esta instalación. Para solicitar su revisión, escribe mediante Contacto.',
+          'Esta instalación es una demostración. Usa datos ficticios. Tu consulta y correo quedan en la bandeja del equipo editorial de esta instalación. Para solicitar su revisión, escribe mediante Contacto.',
         ],
         [
           'laboratorio',

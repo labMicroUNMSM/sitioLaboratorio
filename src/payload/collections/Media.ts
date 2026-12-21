@@ -1,4 +1,5 @@
-import type { CollectionConfig } from 'payload'
+import { APIError, type CollectionConfig } from 'payload'
+import sharp from 'sharp'
 import { accesoContenido, eliminadoEn } from '../accesoContenido'
 
 /**
@@ -42,12 +43,16 @@ export const Media: CollectionConfig = {
     },
   ],
   hooks: {
-    beforeValidate: [
-      // Verificación de magic bytes real (no solo mimetype declarado por el
-      // cliente) — implementar con file-type o equivalente en M0.4. Aquí se
-      // deja el punto de extensión documentado; el hook rechaza la subida si
-      // los bytes reales no corresponden a jpeg/png/webp.
-      // async ({ data, req }) => { ... verificarMagicBytes(req.file) ... }
+    beforeOperation: [
+      async ({ args, operation, req }) => {
+        if ((operation === 'create' || operation === 'update') && req.file) {
+          const metadata = await sharp(req.file.data).metadata().catch(() => null)
+          if (!metadata?.format || !['jpeg', 'png', 'webp'].includes(metadata.format)) {
+            throw new APIError('Selecciona una imagen JPEG, PNG o WebP válida.', 400)
+          }
+        }
+        return args
+      },
     ],
   },
 }

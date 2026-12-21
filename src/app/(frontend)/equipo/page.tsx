@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import Image from 'next/image'
 import { getPayload } from 'payload'
 import config from '@/payload/payload.config'
 import { z } from 'zod'
@@ -60,16 +59,22 @@ export default async function Equipo() {
               doc.foto && typeof doc.foto === 'object' ? fotoTarjeta.parse(doc.foto) : null
             const archivo = foto?.sizes?.thumbnail?.filename || foto?.filename
             return (
-              <li id={`persona-${doc.id}`} key={doc.id} className="rounded-md border border-border bg-white p-6">
+              <li
+                id={`persona-${doc.id}`}
+                key={doc.id}
+                className="rounded-md border border-border bg-white p-6"
+              >
                 {archivo ? (
-                  <Image
-                    unoptimized
-                    src={'/api/media/file/' + encodeURIComponent(archivo)}
-                    width={88}
-                    height={88}
-                    alt={foto?.alt ?? ''}
-                    className="h-[88px] w-[88px] rounded-full object-cover"
-                  />
+                  <picture>
+                    <img
+                      loading="lazy"
+                      src={'/api/media/file/' + encodeURIComponent(archivo)}
+                      width={88}
+                      height={88}
+                      alt={foto?.alt ?? ''}
+                      className="h-[88px] w-[88px] rounded-full object-cover"
+                    />
+                  </picture>
                 ) : (
                   <span
                     aria-hidden="true"
@@ -79,7 +84,12 @@ export default async function Equipo() {
                   </span>
                 )}
                 <h2 className="mt-5 break-words font-display text-2xl leading-tight text-ink">
-                  <Link href={'/equipo/' + encodeURIComponent(String(doc.slug))} className="text-guinda-700 underline">{persona.nombre_completo}</Link>
+                  <Link
+                    href={'/equipo/' + encodeURIComponent(String(doc.slug))}
+                    className="text-guinda-700 underline"
+                  >
+                    {persona.nombre_completo}
+                  </Link>
                 </h2>
                 <p className="mt-2 font-body font-semibold text-guinda-700">
                   {ROLES_PERSONA_LABEL[persona.rol].es}

@@ -71,6 +71,7 @@ async function transaccion(req: PayloadRequest) {
 }
 
 export const exigirMfa: CollectionBeforeLoginHook = async ({ user, req }) => {
+  if (user.activo === false) throw new APIError('Cuenta inactiva.', 403)
   if (user.rol !== 'admin') return user
   const flujo = req.context.flujoMfa
   if (!(flujo instanceof Flujo)) throw new APIError(requerido, 403)

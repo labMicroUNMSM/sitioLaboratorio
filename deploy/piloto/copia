@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Copia fría del clúster PostgreSQL y del almacén MinIO. Mismo motor y arquitectura al restaurar.
+set -euo pipefail
+umask 077
+: "${PILOTO_STATE:?Define el estado privado de esta instalación}"
+state=$(realpath "$PILOTO_STATE")
+control=$(dirname "$0")/control
+project=piloto-$(printf %s "$state" | sha256sum | cut -c1-12)
+revision=${PILOTO_REV:-$(git -C "$(dirname "$0")" rev-parse HEAD)}
+tool=postgres:16-alpine@sha256:81e77a4833487b8132fe4b00bedd39dc3f74b8641e387f19312a48f7de218c2e
+tmp=$(mktemp -d "$state/.copia.XXXXXX")
+cleanup() { rm -rf -- "$tmp"; }
+trap cleanup EXIT
+case "${1:-}" in
+ guardar)
+   dest=$(realpath -m "${2:?archivo gpg}")
+   test ! -e "$dest"
+   for vol in postgres_data minio_data; do docker volume inspect "${project}_$vol" >/dev/null; done
+   test -s "$state/runtime.env" && test -s "$state/puerta/invitados" || exit 1
+   test ! -e "$state/.restaurando"
+   [[ ${3:-} =~ ^[[:xdigit:]]{40,64}$ ]] || { echo 'Usa la huella GPG completa.' >&2; exit 2; }
+   gpg --batch --list-keys "$3" >/dev/null
+   bash "$control" stop
+   trap 'cleanup; bash "$control" up' EXIT
+   for vol in postgres_data minio_data; do
+     docker run --rm --network none -v "${project}_$vol:/datos:ro" "$tool" tar -C /datos -czf - . > "$tmp/$vol.tgz"
+   done
+   cp "$state/runtime.env" "$state/puerta/invitados" "$tmp/"
+   printf '%s\n' "$revision" > "$tmp/revision"
+   tar -C "$tmp" -cf - postgres_data.tgz minio_data.tgz runtime.env invitados revision | gpg --batch --encrypt --recipient "${3:?huella publica GPG}" > "$tmp/respaldo.gpg"
+   # Publicación sin sobrescribir una copia existente.
+   # El lector nunca ve un archivo parcial, incluso en un disco distinto.
+   parcial=$(mktemp "$(dirname "$dest")/.piloto.XXXXXX")
+   trap 'rm -f -- "$parcial"; cleanup; bash "$control" up' EXIT
+   cp "$tmp/respaldo.gpg" "$parcial"
+   ln "$parcial" "$dest";;
+ restaurar)
+   test -f "$state/runtime.env"
+   test ! -e "$state/.preparado" || { echo "Usa una instalación nueva." >&2; exit 1; }
+   docker info >/dev/null
+   test ! -e "$state/.restaurando"
+   for vol in postgres_data minio_data; do
+     if docker volume inspect "${project}_$vol" >/dev/null 2>&1; then echo "El destino ya contiene volúmenes." >&2; exit 1; fi
+   done
+   gpg --decrypt "${2:?archivo gpg}" | tar -C "$tmp" -xf - postgres_data.tgz minio_data.tgz runtime.env invitados revision
+   test "$(cat "$tmp/revision")" = "$revision" || { echo "Usa la revisión de la copia." >&2; exit 1; }
+   touch "$state/.restaurando"
+   for vol in postgres_data minio_data; do
+     docker volume create --label "com.docker.compose.project=$project" --label "com.docker.compose.volume=$vol" "${project}_$vol" >/dev/null
+     docker run --rm -i --network none -v "${project}_$vol:/datos" "$tool" tar -C /datos -xzf - < "$tmp/$vol.tgz"
+   done
+   grep -E '^(NEXT_PUBLIC_SITE_URL|PILOTO_BIND|PILOTO_PORT)=' "$state/runtime.env" > "$tmp/destino"
+   grep -Ev '^(NEXT_PUBLIC_SITE_URL|PILOTO_BIND|PILOTO_PORT)=' "$tmp/runtime.env" >> "$tmp/destino"
+   mv "$tmp/destino" "$state/runtime.env"
+   install -m 644 "$tmp/invitados" "$state/puerta/invitados"
+   rm "$state/.restaurando";;
+ *) echo 'Usa guardar ARCHIVO HUELLA o restaurar ARCHIVO.' >&2; exit 2;;
+esac

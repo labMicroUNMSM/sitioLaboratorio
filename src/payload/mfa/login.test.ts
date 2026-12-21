@@ -36,6 +36,17 @@ describe('Segundo factor administrativo', () => {
     },
   )
 
+  it.each(['admin', 'editor'])('deniega el acceso de una cuenta %s inactiva', async (rol) => {
+    await expect(
+      exigirMfa({
+        user: { id: 1, rol, activo: false },
+        req: {} as PayloadRequest,
+        collection: {} as never,
+        context: {},
+      }),
+    ).rejects.toMatchObject({ status: 403 })
+  })
+
   it('el editor conserva el login de Payload', async () => {
     const user = { id: 2, rol: 'editor' }
     expect(

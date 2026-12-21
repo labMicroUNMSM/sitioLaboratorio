@@ -13,5 +13,5 @@ export default async function Page() {
   if (!(await payload.count({ collection: 'usuarios', overrideAccess: true })).totalDocs) {
     redirect('/admin/create-first-user')
   }
-  return <Login />
+  return <Login piloto={process.env.SITIO_PILOTO === 'true'} />
 }

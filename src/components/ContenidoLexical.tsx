@@ -1,4 +1,3 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import type { SerializedLinkNode } from '@payloadcms/richtext-lexical'
 import type { JSXConvertersFunction } from '@payloadcms/richtext-lexical/react'
@@ -10,14 +9,16 @@ export function Imagen({ media }: { media: unknown }) {
   const variante = foto.sizes?.card?.filename ? foto.sizes.card : foto
   if (!variante.filename) return null
   return (
-    <Image
-      unoptimized
-      src={'/api/media/file/' + encodeURIComponent(variante.filename)}
-      alt={foto.alt ?? ''}
-      width={variante.width ?? 800}
-      height={variante.height ?? 500}
-      className="h-auto w-full rounded-md"
-    />
+    <picture>
+      <img
+        loading="lazy"
+        src={'/api/media/file/' + encodeURIComponent(variante.filename)}
+        alt={foto.alt ?? ''}
+        width={variante.width ?? 800}
+        height={variante.height ?? 500}
+        className="h-auto w-full rounded-md"
+      />
+    </picture>
   )
 }
 

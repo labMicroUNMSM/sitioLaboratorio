@@ -21,14 +21,14 @@ export function Header() {
           <span
             role="img"
             aria-label="Marcador de posición: escudo de la UNMSM (pendiente de autorización de Imagen Institucional)"
-            className="flex h-10 w-10 items-center justify-center rounded-sm border border-oro-700/60 bg-guinda-900 text-xs text-oro-200"
+            className="flex h-10 w-16 shrink-0 items-center justify-center rounded-sm border border-oro-700/60 bg-guinda-900 text-xs text-oro-200"
           >
             UNMSM
           </span>
           <span
             role="img"
             aria-label="Marcador de posición: logo de la Facultad de Ciencias Biológicas"
-            className="flex h-10 w-16 items-center justify-center rounded-sm border border-oro-700/60 bg-guinda-900 text-[10px] text-oro-200"
+            className="flex h-10 w-12 shrink-0 items-center justify-center rounded-sm border border-oro-700/60 bg-guinda-900 text-[10px] text-oro-200"
           >
             FCB
           </span>
@@ -38,28 +38,40 @@ export function Header() {
             <span className="text-sm font-normal text-oro-200">en Ciencias Biológicas</span>
           </span>
         </Link>
-        <nav aria-label="Navegación principal" className="flex flex-wrap items-center">
-          {[
-            { href: '/equipo', titulo: 'Equipo' },
-            { href: '/lineas-investigacion', titulo: 'Líneas de investigación' },
-            { href: '/publicaciones', titulo: 'Publicaciones y patentes' },
-            { href: '/proyectos', titulo: 'Proyectos' },
-            { href: '/equipamiento', titulo: 'Equipamiento' },
-            { href: '/actualidad', titulo: 'Actualidad' },
-            { href: '/unete', titulo: 'Únete' },
-            { href: '/contacto', titulo: 'Contacto' },
-            { href: '/buscar', titulo: 'Buscar' },
-          ].map(({ href, titulo }) => (
-            <Link
-              key={href}
-              href={href}
-              className="inline-flex min-h-11 items-center rounded-sm px-3 font-body font-semibold underline decoration-oro-200 underline-offset-4 hover:bg-guinda-900"
-            >
-              {titulo}
-            </Link>
-          ))}
-        </nav>
+        <div className="hidden lg:block">
+          <Enlaces />
+        </div>
+        <details className="w-full lg:hidden">
+          <summary className="cursor-pointer py-2 font-semibold">Menú</summary>
+          <Enlaces />
+        </details>
       </div>
     </header>
+  )
+}
+
+function Enlaces() {
+  return (
+    <nav aria-label="Navegación principal" className="flex flex-wrap items-center">
+      {[
+        { href: '/equipo', titulo: 'Equipo' },
+        { href: '/lineas-investigacion', titulo: 'Líneas de investigación' },
+        { href: '/publicaciones', titulo: 'Publicaciones y patentes' },
+        { href: '/proyectos', titulo: 'Proyectos' },
+        { href: '/equipamiento', titulo: 'Equipamiento' },
+        { href: '/actualidad', titulo: 'Actualidad' },
+        { href: '/unete', titulo: 'Únete' },
+        { href: '/contacto', titulo: 'Contacto' },
+        { href: '/buscar', titulo: 'Buscar' },
+      ].map(({ href, titulo }) => (
+        <Link
+          key={href}
+          href={href}
+          className="inline-flex min-h-11 items-center rounded-sm px-3 font-body font-semibold lg:px-2 lg:text-sm underline decoration-oro-200 underline-offset-4 hover:bg-guinda-900"
+        >
+          {titulo}
+        </Link>
+      ))}
+    </nav>
   )
 }
