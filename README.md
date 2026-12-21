@@ -5,6 +5,10 @@ sistemas de la UNMSM** (ver [ADR-0001](docs/adr/ADR-0001-independencia-de-la-uni
 base de datos y CMS propios, sin dependencias de APIs universitarias para
 mostrar contenido.
 
+## Piloto privado en Linux
+
+El [informe de auditoría](docs/AUDITORIA-PILOTO.md) identifica la revisión probada y distingue el ensayo local de la autorización de AWS. La [guía de Lightsail](docs/PILOTO-LIGHTSAIL.md) reúne los comandos de acceso, copias, restauración y retirada. Usar la configuración específica del piloto para el servidor.
+
 ## Instalar en otra PC Windows
 
 La [versión demo Windows 1](https://github.com/labMicroUNMSM/sitioLaboratorio/tree/demo-windows-1) incluye el código, el contenido ficticio y dos imágenes. La primera preparación carga registros editables en PostgreSQL y sube los archivos, sus variantes y sus descripciones a MinIO. Tú creas la primera cuenta.

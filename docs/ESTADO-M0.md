@@ -1,5 +1,14 @@
 # Estado de M0
 
+## Piloto privado · 21 de diciembre de 2026
+
+La [auditoría de la aplicación eb73f29](AUDITORIA-PILOTO.md) actualiza las
+notas históricas. Se verificaron el origen privado, dos roles de Payload,
+la instalación y actualización con migraciones, la lectura de Solicitudes
+y la copia restaurada con dos proyectos en el mismo host. La revisión
+usa Next 16.4.6 y Payload 3.90.2. La prueba de proveedor, la autorización
+de gasto y la URL real siguen pendientes. Véase la [guía de operación](PILOTO-LIGHTSAIL.md).
+
 ## MFA del administrador · 27 de noviembre de 2026
 
 La rama y `origin` coincidían en `5852649`. El traspaso describía un prototipo
